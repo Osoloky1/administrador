@@ -15,7 +15,7 @@ import Perfil from '@/paginas/perfil.vue'
 import Terminos from "@/paginas/Terminos.vue"
 
 // ✅ Páginas del administrador
-const AdminHome = () => import('@/paginas/Admin/AdminHome.vue')
+const AdminHome = () => import('@/paginas/Admin/AdminLogin.vue')
 const AdminProductos = () => import('@/paginas/Admin/Productos.vue')
 const AdminBodegas = () => import('@/paginas/Admin/Bodegas.vue')
 const AdminLogin = () => import('@/paginas/Admin/AdminLogin.vue')
