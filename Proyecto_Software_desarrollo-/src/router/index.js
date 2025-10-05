@@ -1,6 +1,7 @@
-// src/router/index.ts
+// src/router/index.js
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuth } from '@/services/auth';
+
 // ✅ Páginas públicas y privadas existentes
 import Home from '@/paginas/home.vue';
 import Inventario from '@/paginas/inventario.vue';
@@ -12,69 +13,66 @@ import Acerca from '@/paginas/acerca.vue';
 import Privado from '@/paginas/privado.vue';
 import Perfil from '@/paginas/perfil.vue';
 import Terminos from "@/paginas/Terminos.vue";
-// ✅ Nuevas páginas del administrador
+
+// ✅ Páginas del administrador
 const AdminHome = () => import('@/paginas/Admin/AdminHome.vue');
 const AdminProductos = () => import('@/paginas/Admin/Productos.vue');
 const AdminBodegas = () => import('@/paginas/Admin/Bodegas.vue');
+const AdminLogin = () => import('@/paginas/Admin/AdminLogin.vue');
 const ProductDetail = () => import('@/paginas/producto-detalle.vue');
+
 const router = createRouter({
-    history: createWebHistory(import.meta.env.BASE_URL || '/'),
-    routes: [
-        // Rutas públicas y de usuario
-        { path: '/', name: 'home', component: Home },
-        { path: '/inventario', name: 'inventario', component: Inventario, meta: { requiresAuth: true } },
-        { path: '/reportes', name: 'reportes', component: Reportes, meta: { requiresAuth: true } },
-        { path: '/login', name: 'login', component: Login },
-        { path: '/register', name: 'register', component: Register },
-        { path: '/privado', name: 'privado', component: Privado, meta: { requiresAuth: true } },
-        { path: '/perfil', name: 'perfil', component: Perfil, meta: { requiresAuth: true } },
-        { path: '/carrito', name: 'carrito', component: Carrito },
-        { path: '/acerca', name: 'acerca', component: Acerca },
-        { path: '/terminos', name: 'terminos', component: Terminos, meta: { requiresAuth: false } },
-        { path: '/productos/:id', name: 'product-detail', component: ProductDetail },
-        // 🧩 Rutas del panel de administración
-        {
-            path: '/admin',
-            name: 'admin-home',
-            component: AdminHome,
-            meta: { requiresAuth: true }
-        },
-        {
-            path: '/admin/productos',
-            name: 'admin-productos',
-            component: AdminProductos,
-            meta: { requiresAuth: true }
-        },
-        {
-            path: '/admin/bodegas',
-            name: 'admin-bodegas',
-            component: AdminBodegas,
-            meta: { requiresAuth: true }
-        },
-        // Ruta por defecto
-        { path: '/:pathMatch(.*)*', redirect: '/' },
-    ],
+  history: createWebHistory(import.meta.env.BASE_URL || '/'),
+  routes: [
+    // 🌐 Rutas públicas y de usuario
+    { path: '/', name: 'home', component: Home },
+    { path: '/inventario', name: 'inventario', component: Inventario, meta: { requiresAuth: true } },
+    { path: '/reportes', name: 'reportes', component: Reportes, meta: { requiresAuth: true } },
+    { path: '/login', name: 'login', component: Login },
+    { path: '/register', name: 'register', component: Register },
+    { path: '/privado', name: 'privado', component: Privado, meta: { requiresAuth: true } },
+    { path: '/perfil', name: 'perfil', component: Perfil, meta: { requiresAuth: true } },
+    { path: '/carrito', name: 'carrito', component: Carrito },
+    { path: '/acerca', name: 'acerca', component: Acerca },
+    { path: '/terminos', name: 'terminos', component: Terminos },
+    { path: '/productos/:id', name: 'product-detail', component: ProductDetail },
+
+    // 🔒 Rutas del panel de administración
+    { path: '/admin/login', name: 'admin-login', component: AdminLogin },
+    { path: '/admin', name: 'admin-home', component: AdminHome, meta: { requiresAdmin: true } },
+    { path: '/admin/productos', name: 'admin-productos', component: AdminProductos, meta: { requiresAdmin: true } },
+    { path: '/admin/bodegas', name: 'admin-bodegas', component: AdminBodegas, meta: { requiresAdmin: true } },
+
+    // 🚧 Ruta por defecto
+    { path: '/:pathMatch(.*)*', redirect: '/' },
+  ],
 });
-// ✅ Middleware global de autenticación y control de acceso
+
+// ✅ Middleware global de autenticación
 router.beforeEach((to) => {
-    // Si la ruta no requiere autenticación → continuar
-    if (!to.meta?.requiresAuth)
-        return true;
-    try {
-        const auth = useAuth();
-        // Si el usuario está autenticado
-        if (auth?.isAuth) {
-            return true;
-        }
-    }
-    catch (_) {
-        // Pinia aún no inicializado o error → continuar al fallback
-    }
-    // Fallback: sin token → redirigir a login
-    const isAuth = !!localStorage.getItem('access_token');
-    if (!isAuth) {
-        return { name: 'login', query: { redirect: to.fullPath } };
+  const auth = useAuth();
+
+  if (to.meta?.requiresAdmin) {
+    const adminToken = localStorage.getItem('admin_token');
+    if (!adminToken) {
+      return { name: 'admin-login', query: { redirect: to.fullPath } };
     }
     return true;
+  }
+
+  if (to.meta?.requiresAuth) {
+    try {
+      if (auth?.isAuth) return true;
+    } catch (_) {}
+
+    const isAuth = !!localStorage.getItem('access_token');
+    if (!isAuth) {
+      return { name: 'login', query: { redirect: to.fullPath } };
+    }
+  }
+
+  return true;
 });
+
 export default router;
+
